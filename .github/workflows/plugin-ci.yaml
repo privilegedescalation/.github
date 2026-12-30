@@ -167,5 +167,14 @@ jobs:
             npm test
           fi
 
+      # A plugin can narrow the audit with an audit-ci.jsonc, for example to the
+      # dependencies it ships. --high keeps a config without a level from passing everything.
       - name: Security audit
-        run: ${{ steps.pkg-manager.outputs.manager }} audit --audit-level=high
+        env:
+          PM: ${{ steps.pkg-manager.outputs.manager }}
+        run: |
+          if [ -f audit-ci.jsonc ]; then
+            npx --yes audit-ci@7.1.0 "--$PM" --high --config ./audit-ci.jsonc
+          else
+            "$PM" audit --audit-level=high
+          fi

@@ -167,10 +167,8 @@ jobs:
             npm test
           fi
 
+      # --high sets the threshold; without it the audit reports advisories and passes.
+      # audit-ci 7 silently ignores options it does not know, and 8 accepts only --config,
+      # so check that a vulnerable tree still fails before changing the version or options.
       - name: Security audit
-        run: |
-          if [ "${{ steps.pkg-manager.outputs.manager }}" = "pnpm" ]; then
-            npx audit-ci --pnpm --audit-level=high --config ./audit-ci.jsonc
-          else
-            npx audit-ci --npm --audit-level=high --config ./audit-ci.jsonc
-          fi
+        run: npx --yes audit-ci@7.1.0 --${{ steps.pkg-manager.outputs.manager }} --high --config ./audit-ci.jsonc
